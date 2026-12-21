@@ -1,6 +1,6 @@
 # Polynomial Fourier Decay for Anisotropic $p$-Adic Self-Affine Measures
 
-> **Authorship & AI Transparency Note:** The vast majority of this work — including mathematical conceptualization, proof construction and iterative refinement, the all-primes $p$-adic Bourgain multilinear engine, manuscript drafting, exact Python 2D FFT dual-litmus numerical verification, and the Lean 4.36.0 + Mathlib formalization of 14 core theorems — was independently completed by **Gemini 4 Neon** (with high-level research direction, review protocol constraints, and release stewardship by **FWB1997**).
+> **Authorship & AI Transparency Note:** The vast majority of this work — including mathematical conceptualization, proof construction and iterative refinement, the all-primes $p$-adic Bourgain multilinear engine, manuscript drafting, exact Python 2D FFT / $\mathcal{O}_K^2$ dual-litmus numerical verification, and the Lean 4.36.0 + Mathlib formalization of 19 core theorems — was independently completed by **Gemini 4 Neon** (with high-level research direction, review protocol constraints, and release stewardship by **FWB1997**).
 
 ## Abstract
 
@@ -28,7 +28,7 @@ $$|\widehat{\mu}(\xi)| = \left|\int_{\mathbb{Z}_p^d} \psi(\langle \xi, x \rangle
 In the real setting $\mathbb{R}^d$, polynomial Fourier decay for strongly irreducible, proximal self-affine measures was proved by Li and Sahlsten [LS20] (and in related semisimple and Euclidean discretized sum-product frameworks by Jialun Li [Li21], `arXiv:1811.06852`), building on Bourgain's discretized sum-product theorem and random matrix renewal theory. In the non-Archimedean setting, the analogous theory presents distinct arithmetic and structural features:
 
 - **Ultrametric cancellation vs. Archimedean perturbation:** Because $\psi$ is identically $1$ on $\mathbb{Z}_p$, higher-order Cartan remainder terms whose $p$-adic valuation is non-negative vanish identically inside $\psi(\cdot)$ rather than merely being small. This yields an exact zero-error rank-1 block factorization once the block scale is chosen below the spectral gap $\chi_2 - \chi_1$.
-- **All-primes $p$-adic sum-product and multilinear engine:** Over $\mathbb{Z}/p^r\mathbb{Z}$, existing non-Archimedean sum-product results include Salehi Golsefidy's bounded generation theorem [SG20] (`arXiv:1602.00400`, Theorem 1), which holds over $\mathbb{Q}_p$ for all primes $p \ge 2$ without any lower bound on $p$, and de Saxcé's $p$-adic product theorem [dS25] (`hal-04730759`). Recent work of Shen [Sh26] (`arXiv:2607.12251`) studies $p$-adic discretized sum-product, projections, and Furstenberg sets via ABC-type sum-product estimates in $\mathbb{Q}_p$. However, a self-contained $p$-adic Bourgain multilinear exponential sum theorem on $R_r = \mathbb{Z}/p^r\mathbb{Z}$ valid for all primes $p \ge 2$ (handling non-units in $R_r$ without inversion or additive-convolution shell splitting, and accommodating sub-probability measures to avoid valuation-tail renormalization loss) has not previously been assembled and coupled to anisotropic $p$-adic self-affine measures.
+- **All-primes $p$-adic sum-product and multilinear engine:** Over $\mathbb{Z}/p^r\mathbb{Z}$, existing non-Archimedean sum-product results include Salehi Golsefidy's bounded generation theorem [SG20] (`arXiv:1602.00400`, Theorem 1), which holds over $\mathbb{Q}_p$ for all primes $p \ge 2$ without any lower bound on $p$, and de Saxcé's discretized sum-product exposition in division algebras [dS24] (`hal-04730759`). Recent work of Shen [Sh26] (`arXiv:2607.12251`) studies $p$-adic discretized sum-product, projections, and Furstenberg sets via ABC-type sum-product estimates in $\mathbb{Q}_p$. However, a self-contained $p$-adic Bourgain multilinear exponential sum theorem on $R_r = \mathbb{Z}/p^r\mathbb{Z}$ valid for all primes $p \ge 2$ (handling non-units in $R_r$ without inversion or additive-convolution shell splitting, and accommodating sub-probability measures to avoid valuation-tail renormalization loss) has not previously been assembled and coupled to anisotropic $p$-adic self-affine measures.
 - **Dual-platform novelty audit:** A systematic search across both `arXiv.org` and `hexagonmath.org` through December 22, 2026 — checking publications and preprints by Li, Sahlsten, Khalil, Baker–Banaji, Algom–Rodriguez Hertz–Wang, He, de Saxcé, Salehi Golsefidy, Streck, and Shen (`arXiv:2607.12251`), as well as all `p-adic`, `Fourier`, `self-affine`, and `ultrametric` entries — found no prior result proving polynomial Fourier decay for anisotropic strongly irreducible proximal self-affine measures on $\mathbb{Z}_p^d$ ($d \ge 2$).
 - **Sharpness over extensions $K/\mathbb{Q}_p$:** As shown in Section 6, the statement of Theorem 1 is sharp over $\mathbb{Q}_p^d$: over any proper finite extension $K/\mathbb{Q}_p$, a strongly irreducible proximal system with coefficients in $\mathbb{Q}_p$ can have $|\widehat{\mu}(\xi)| = 1$ along an unbounded ray of frequencies with $\mathrm{Tr}_{K/\mathbb{Q}_p}(\eta) = 0$.
 
@@ -62,7 +62,7 @@ $$|\pi_{p^m}(A)| \ge p^{\kappa m - \varepsilon r} \qquad \text{for all } m \in [
 
 **Proof.** We invoke Salehi Golsefidy [SG20, Theorem 1] (`arXiv:1602.00400`) specialized to the local field $K = \mathbb{Q}_p$ ($d = 1$, $\mathcal{O} = \mathbb{Z}_p$, uniformizer $p$, unique subfield $K_0 = \mathbb{Q}_p$, no lower bound on $p$). For $\kappa' := \min(\kappa/2, \varepsilon_{\max})$, there exist $\delta_{\mathrm{SG}} = \delta_{\mathrm{SG}}(\kappa') \in (0, 1]$ and $C = C(\kappa') \in \mathbb{N}$ such that for all sufficiently large $N \gg_{\kappa'} 1$ and any $\widetilde{A} \subset \mathbb{Z}_p$ with $|\pi_{p^N}(\widetilde{A})| \ge p^{\kappa' N}$, there exist integers $N_1, N_2$ with $\lfloor N \delta_{\mathrm{SG}} \rfloor + N_1 \le N_2 \le C N$ satisfying
 $$\pi_{p^{N_2}}(p^{N_1}\mathbb{Z}_p) \subseteq \pi_{p^{N_2}}(\langle \widetilde{A} \rangle_C).$$
-*(Remark on $0, 1 \in \widetilde{A}$: If Theorem 1 of [SG20] is formulated with $0, 1 \in \widetilde{A}$, one may adjoin $\{0, 1\}$ to $A$ in Lemma 5.0B below without affecting the hypothesis, since $0, 1 \in S(X, K)$ automatically. The homogenization in Step 4 below handles arbitrary $A \subset R_r^\times$ without assuming $0, 1 \in A$.)*
+*(Note on $0, 1 \in \widetilde{A}$: Theorem 1 of [SG20] does not assume $0, 1 \in \widetilde{A}$ in its statement; in [SG20, Proof of Theorem 1, Step 2], the proof extracts a regular subset $B$, selects $\lambda \in (B - B) \cap \mathcal{O}^\times$, and rescales internally to $\lambda^{-1}(B - B)$, noting that bounded generation for $\lambda^{-1}\widetilde{A}$ implies the same for $\widetilde{A}$. Step 4 below uses unit homogenization solely to place the lifted linear combination inside $\langle A \rangle_s$ without adjoining $0$ or $1$ to $A$.)*
 
 1. **Small-scale thick segment:** Set $\alpha := \frac{\varepsilon_0}{2C}$, $c_0 := \frac{\delta_{\mathrm{SG}}\alpha}{4}$, and $\varepsilon := \frac{1}{2}\min\!\bigl(\frac{\kappa'\alpha}{2}, \frac{\kappa c_0}{4}\bigr)$. Lift $A \subset R_r^\times$ arbitrarily to $\widetilde{A} \subset \mathbb{Z}_p^\times$ and take $N := \lfloor \alpha r \rfloor$. For large $r$,
    $$|\pi_{p^N}(\widetilde{A})| \ge p^{\kappa N - \varepsilon r} \ge p^{\kappa' N}.$$
@@ -275,11 +275,11 @@ where $w_i := h_i^\top v$, $m_i := v_p(w_i)$, and $\widehat{w}_i := p^{-m_i} w_i
 
 ### Step 5: Sub-Probability Conditioning and Application of Theorem 5.2
 
-Now fix $k := k(p, \kappa')$ and $\varepsilon_0, \delta_0 > 0$ from Theorem 5.2. Conditional on the good odd blocks, decompose the expectation over the independent even blocks $(\omega_2, \omega_4, \dots, \omega_{2k})$ according to the integer valuation tuple $(v_1^*, \dots, v_k^*)$ in the LDT window (there are at most $(4\varepsilon_1 \ell + 1)^k = O(N^k)$ such tuples). For each fixed tuple, let $r := -(v_p(C_{\mathrm{odd}}) + \sum_{j=1}^k v_j^*) \in [r_{\min}, r_{\max}]$, set $\xi_0 := \operatorname{unit}(C_{\mathrm{odd}}) \in R_r^\times$, and define the **sub-probability measure** on $R_r^\times$:
-$$\sigma_j^{(v_j^*)}(y) := \mathbb{P}_{\omega_{2j}}\bigl(v_p(X_j) = v_j^* \;\text{and}\; Y_j \equiv y \pmod{p^r}\bigr).$$
+Now fix $k := k(p, \kappa')$ and $\varepsilon_0, \delta_0 > 0$ from Theorem 5.2. For each $j \in \{1, \dots, k\}$, let $\mathcal{E}_{2j} := \{|s_1(\omega_{2j}) - \chi_1 \ell| \le \varepsilon_1 \ell\}$ be the even-block large-deviation event from $\mathcal{G}_{\mathrm{LD}}$(i). Conditional on the good odd blocks, $\mathbf{1}_{\mathcal{G}_{\mathrm{LD}}}$ factors completely across the independent even blocks $(\omega_2, \omega_4, \dots, \omega_{2k})$ once decomposed by the integer valuation tuple $(v_1^*, \dots, v_k^*)$ in the LDT window (there are at most $(4\varepsilon_1 \ell + 1)^k = O(N^k)$ such tuples). For each fixed tuple, let $r := -(v_p(C_{\mathrm{odd}}) + \sum_{j=1}^k v_j^*) \in [r_{\min}, r_{\max}]$, set $\xi_0 := \operatorname{unit}(C_{\mathrm{odd}}) \in R_r^\times$, and define the **sub-probability measure** on $R_r^\times$:
+$$\sigma_j^{(v_j^*)}(y) := \mathbb{P}_{\omega_{2j}}\bigl(\omega_{2j} \in \mathcal{E}_{2j},\; v_p(X_j) = v_j^*,\;\text{and}\; Y_j \equiv y \pmod{p^r}\bigr).$$
 Then $\sigma_j^{(v_j^*)}(R_r^\times) \le 1$, and without any renormalization or light-valuation pruning,
 $$\sigma_j^{(v_j^*)}(a + p^s R_r) \le \mathbb{P}_{\omega_{2j}}(Y_j \in a + p^s \mathbb{Z}_p) \le C_0 p^{-\kappa' s} \qquad (\forall s \in [1, r]).$$
-Applying Theorem 5.2 directly to $(\sigma_1^{(v_1^*)}, \dots, \sigma_k^{(v_k^*)})$ at frequency $\xi_0 \in R_r^\times$ bounds each tuple's contribution by $p^{-\delta_0 r} \le p^{-\delta_0 r_{\min}}$. Summing over the $O(N^k)$ tuples and combining with the LDT and Frostman error terms yields
+Because $\mathcal{E}_{2j}$ is directly absorbed into $\sigma_j^{(v_j^*)}$, the product $\sigma_1^{(v_1^*)} \otimes \dots \otimes \sigma_k^{(v_k^*)}$ matches the indicator $\mathbf{1}_{\mathcal{G}_{\mathrm{LD}}}$ identically on each tuple $\mathbf{v}^*$. Applying Theorem 5.2 directly to $(\sigma_1^{(v_1^*)}, \dots, \sigma_k^{(v_k^*)})$ at frequency $\xi_0 \in R_r^\times$ bounds each tuple's contribution by $p^{-\delta_0 r} \le p^{-\delta_0 r_{\min}}$. Summing over the $O(N^k)$ tuples and combining with the LDT and Frostman error terms yields
 $$|\widehat{\mu}(\xi)|^2 \le C_F p^{-s_\mu \varepsilon_1 N} + O(p^{-c_{\mathrm{LD}}\ell}) + O(N^k) p^{-\delta_0 r_{\min}} \le C^2 p^{-2\delta N} = C^2 \|\xi\|_p^{-2\delta}$$
 for a suitable $\delta > 0$. This completes the proof of Theorem 1. $\blacksquare$
 
@@ -349,33 +349,33 @@ The script `scripts/verify_padic_fourier.py` computes exact stationary distribut
 | $m$ | $M = 2^m$ | `supp` | `E_m` | `max_prim` | `eff_delta` | Maximizing $\xi$ |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | 1 | 2 | 2 | 2.00 | 1.000000 | 0.0000 | (0, 1) |
-| 2 | 4 | 3 | 6.00 | 1.000000 | 0.0000 | (0, 1) |
-| 3 | 8 | 5 | 14.00 | 0.699483 | 0.1719 | (1, 0) |
-| 4 | 16 | 8 | 38.00 | 0.569405 | 0.2031 | (1, 0) |
-| 5 | 32 | 14 | 86.00 | 0.512755 | 0.1927 | (1, 0) |
-| 6 | 64 | 24 | 206.00 | 0.435005 | 0.2001 | (1, 12) |
+| 2 | 4 | 3 | 6.00 | 1.000000 | 0.0000 | (0, -1) |
+| 3 | 8 | 5 | 14.00 | 0.699483 | 0.1719 | (-1, 0) |
+| 4 | 16 | 8 | 38.00 | 0.569405 | 0.2031 | (-1, 0) |
+| 5 | 32 | 14 | 86.00 | 0.512755 | 0.1927 | (-1, 0) |
+| 6 | 64 | 24 | 206.00 | 0.435005 | 0.2001 | (-1, 4) |
 | 7 | 128 | 42 | 494.00 | 0.432629 | 0.1727 | (-6, 1) |
-| 8 | 256 | 72 | 1190.00 | 0.369840 | 0.1794 | (2, 63) |
+| 8 | 256 | 72 | 1190.00 | 0.369840 | 0.1794 | (-2, 1) |
 
 **P2 ($p = 3$, $\mathbb{Z}_3^2$):** $A_0 = \begin{pmatrix} 3 & 0 \\ 0 & 9 \end{pmatrix}$, $t_0 = (0,0)$; $A_1 = \begin{pmatrix} -3 & 6 \\ -12 & 15 \end{pmatrix}$, $t_1 = (1,0)$; weights $(1/2, 1/2)$.
 
 | $m$ | $M = 3^m$ | `supp` | `E_m` | `max_prim` | `eff_delta` | Maximizing $\xi$ |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | 3 | 2 | 4.50 | 1.000000 | 0.0000 | (0, 1) |
-| 2 | 9 | 4 | 20.25 | 0.739881 | 0.1371 | (1, 2) |
-| 3 | 27 | 8 | 91.12 | 0.717721 | 0.1006 | (4, 8) |
-| 4 | 81 | 16 | 410.06 | 0.596427 | 0.1176 | (13, 23) |
-| 5 | 243 | 32 | 1845.28 | 0.500444 | 0.1260 | (78, 25) |
-| 6 | 729 | 64 | 8303.77 | 0.418842 | 0.1320 | (39, 170) |
+| 1 | 3 | 2 | 4.50 | 1.000000 | 0.0000 | (0, -1) |
+| 2 | 9 | 4 | 20.25 | 0.739881 | 0.1371 | (-1, 1) |
+| 3 | 27 | 8 | 91.12 | 0.717721 | 0.1006 | (-4, 1) |
+| 4 | 81 | 16 | 410.06 | 0.596427 | 0.1176 | (-13, 4) |
+| 5 | 243 | 32 | 1845.28 | 0.500444 | 0.1260 | (-78, -25) |
+| 6 | 729 | 64 | 8303.77 | 0.418842 | 0.1320 | (-39, 73) |
 
 **P3 ($p = 5$, $\mathbb{Z}_5^2$):** $A_0 = \begin{pmatrix} 5 & 0 \\ 0 & 25 \end{pmatrix}$, $t_0 = (0,0)$; $A_1 = \begin{pmatrix} -15 & 20 \\ -40 & 45 \end{pmatrix}$, $t_1 = (1,0)$; weights $(1/2, 1/2)$.
 
 | $m$ | $M = 5^m$ | `supp` | `E_m` | `max_prim` | `eff_delta` | Maximizing $\xi$ |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | 5 | 2 | 12.50 | 1.000000 | 0.0000 | (0, 1) |
-| 2 | 25 | 4 | 156.25 | 0.888667 | 0.0367 | (1, 4) |
-| 3 | 125 | 8 | 1953.12 | 0.873347 | 0.0280 | (25, 22) |
-| 4 | 625 | 16 | 24414.06 | 0.762302 | 0.0422 | (0, 62) |
+| 1 | 5 | 2 | 12.50 | 1.000000 | 0.0000 | (0, -1) |
+| 2 | 25 | 4 | 156.25 | 0.888667 | 0.0367 | (-1, 1) |
+| 3 | 125 | 8 | 1953.12 | 0.873347 | 0.0280 | (-25, 3) |
+| 4 | 625 | 16 | 24414.06 | 0.762302 | 0.0422 | (0, -62) |
 
 ### 7.2 Negative Controls (N1, N2)
 
@@ -383,22 +383,22 @@ The script `scripts/verify_padic_fourier.py` computes exact stationary distribut
 
 | $m$ | $M = 3^m$ | `supp` | `E_m` | `max_prim` | `eff_delta` | Maximizing $\xi$ |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | 3 | 2 | 4.50 | 1.000000 | 0.0000 | (1, -1) |
-| 2 | 9 | 4 | 20.25 | 0.939693 | 0.0283 | (0, 1) |
+| 1 | 3 | 2 | 4.50 | 1.000000 | 0.0000 | (-1, 1) |
+| 2 | 9 | 4 | 20.25 | 0.939693 | 0.0283 | (0, -1) |
 | 3 | 27 | 8 | 91.12 | 0.993238 | 0.0021 | (-3, 4) |
-| 4 | 81 | 16 | 410.06 | 0.938986 | 0.0143 | (0, 1) |
-| 5 | 243 | 32 | 1845.28 | 0.991911 | 0.0015 | (45, -41) |
+| 4 | 81 | 16 | 410.06 | 0.938986 | 0.0143 | (0, -1) |
+| 5 | 243 | 32 | 1845.28 | 0.991911 | 0.0015 | (-36, 40) |
 
-**N2 (Subfield Trap in $K = \mathbb{Q}_3(\sqrt{2})$, $\mathrm{Tr}_{K/\mathbb{Q}_3}(\sqrt{2}) = 0$):** Evaluating P2 viewed in $\mathcal{O}_K^2$ along $\xi_k = 3^{-k} \sqrt{2}\, e_1$.
+**N2 (Exact $\mathcal{O}_K^2 / 3^m \mathcal{O}_K^2$ Transfer Operator in $K = \mathbb{Q}_3(\sqrt{2})$):** Running the exact 4-coordinate transfer operator of IFS P2 on $\mathcal{O}_K^2 / 3^m \mathcal{O}_K^2 \cong (\mathbb{Z}/3^m\mathbb{Z})^4$ from the non-subfield initial point $(\sqrt{2}, \sqrt{2})$ and comparing the trace-zero ray $\xi_m^{\mathrm{zero}} = 3^{-m}\sqrt{2}\, e_1$ against the non-zero-trace contrast ray $\xi_m^{\mathrm{unit}} = 3^{-m} e_1$ on the exact same stationary measure:
 
-| $k$ | $\|\xi_k\|_K = 9^k$ | $|\widehat{\mu}(3^{-k}\sqrt{2}\, e_1)|$ |
-| :--- | :--- | :--- |
-| 1 | 9 | 1.000000 |
-| 2 | 81 | 1.000000 |
-| 3 | 729 | 1.000000 |
-| 4 | 6561 | 1.000000 |
-| 5 | 59049 | 1.000000 |
-| 6 | 531441 | 1.000000 |
+| $m$ | $\|\xi_m\|_K = 9^m$ | `supp` | $|\widehat{\mu}_K(3^{-m}\sqrt{2}\, e_1)|$ (trace-zero) | $|\widehat{\mu}_K(3^{-m} e_1)|$ (non-zero-trace) |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | 9 | 2 | 1.000000 | 0.500000 |
+| 2 | 81 | 4 | 1.000000 | 0.086824 |
+| 3 | 729 | 8 | 1.000000 | 0.148478 |
+| 4 | 6561 | 16 | 1.000000 | 0.087351 |
+| 5 | 59049 | 32 | 1.000000 | 0.041107 |
+| 6 | 531441 | 64 | 1.000000 | 0.088592 |
 
 ### 7.3 Corollary 2 Quantitative Equidistribution Check ($p = 3$, $A = 3^{-1} I_2$)
 
@@ -419,8 +419,9 @@ To maintain a transparent boundary between machine-checked and human-verified ma
 
 | Module / Component | Status | Scope Covered |
 | :--- | :--- | :--- |
-| `PadicFourier/FiniteRingHarmonic.lean` | **Machine-verified (Lean 4.36.0, 8 theorems)** | `dft_mulPush`, `l1_mulPush_nonneg`, `l2_mulPush_fiber_bound`, `zmod_primePow_fiber_card`, `l2_mulPush_primePow_bound`, `dft_addConv`, `parseval_zmod`, `parseval_conv_mulPush` on $R_r = \mathbb{Z}/p^r\mathbb{Z}$ (zero `sorry`, standard axioms `[propext, Classical.choice, Quot.sound]` only) |
-| `PadicFourier/BridgeAndPolarization.lean` | **Machine-verified (Lean 4.36.0, 6 theorems)** | `fourth_moment_bridge_lower_upper`, `fourth_moment_bridge_const32` (exact constant-32 bridge), `terminal_bound_one_line`, `multilinear_polarization_01_unnorm`, `multilinear_polarization_01` (exact $\{0, 1\}^k$ polarization), and `hensel_lifting_induction` (algebraic Hensel lifting induction for Lemma 5.0A Step 3; standard axioms only) |
+| `PadicFourier/FiniteRingHarmonic.lean` | **Machine-verified (Lean 4.36.0, 9 theorems)** | `dft_mulPush`, `l1_mulPush_nonneg`, `l2_mulPush_fiber_bound`, `zmod_primePow_fiber_card`, `l2_mulPush_primePow_bound`, `dft_addConv`, `parseval_zmod`, `parseval_conv_mulPush`, and `dft_eq_mathlib_dft` (interoperating directly with Mathlib's `ZMod.dft`; zero `sorry`, standard axioms `[propext, Classical.choice, Quot.sound]` only) |
+| `PadicFourier/BridgeAndPolarization.lean` | **Machine-verified (Lean 4.36.0, 6 theorems)** | `fourth_moment_bridge_lower_upper`, `fourth_moment_bridge_const32` (exact constant-32 bridge), `terminal_bound_one_line`, `multilinear_polarization_01_unnorm`, `multilinear_polarization_01` (exact $\{0, 1\}^k$ polarization), and `linear_set_lifting_induction` (exact linear digit-by-digit set lifting for Lemma 5.0A Step 3; standard axioms only) |
+| `PadicFourier/CombinatorialCore.lean` | **Machine-verified (Lean 4.36.0, 4 theorems)** | `ruzsa_triangle_dense_subset`, `smallDoubling_mul_closed`, `smallDoubling_add_sub_closed`, and `fubini_ideal_energy_bound` backing Lemma 5.0B (`SP-p`) directly via Mathlib's `PluenneckeRuzsa` and `Energy` (standard axioms only) |
 | Benoist–Quint (2016), Theorem 14.1 & Lemma 14.11 | **Human-verified / cited** | Large deviation theorem and stationary Hölder regularity for strongly irreducible proximal random matrix products over $\mathbb{Q}_p$ |
 | Salehi Golsefidy (2020), Theorem 1 | **Human-verified / cited** | Small-scale bounded generation in $\mathbb{Z}_p$ for all primes $p \ge 2$ |
 | Full proof of Lemmas 5.0A-5.1, Theorem 5.2, Theorem 1, Corollaries 1-3 | **Human-verified proof** | Complete line-by-line arguments in Sections 3-6 of this paper and `paper/main.tex` |
@@ -432,8 +433,8 @@ To maintain a transparent boundary between machine-checked and human-verified ma
 - **[BQ16]** Y. Benoist and J.-F. Quint, *Random Walks on Reductive Groups*, Ergebnisse der Mathematik und ihrer Grenzgebiete, Vol. 62, Springer, 2016.
 - **[LS20]** J. Li and T. Sahlsten, *Fourier transform of self-affine measures*, Adv. Math. 374 (2020), 107349.
 - **[Li21]** J. Li, *Discretized sum-product and Fourier decay in $\mathbb{R}^n$*, J. Anal. Math. 143 (2021), 763-800. (`arXiv:1811.06852`)
-- **[SG20]** A. Salehi Golsefidy, *Sum-product phenomena: $\mathfrak{p}$-adic case*, J. Anal. Math. 142 (2020), 405-454. (`arXiv:1602.00400`)
-- **[dS25]** N. de Saxcé, *A product theorem in $p$-adic Lie groups*, Preprint (2025). (`hal-04730759`)
+- **[SG20]** A. Salehi Golsefidy, *Sum-product phenomena: $\mathfrak{p}$-adic case*, J. Anal. Math. 142 (2020), 349-419. (`arXiv:1602.00400`)
+- **[dS24]** N. de Saxcé, *A presentation of the discretized sum-product in division algebras*, HAL Preprint (2024). (`hal-04730759`)
 - **[Sh26]** J. Shen, *$p$-adic Sum-Product, Projections, and Furstenberg Sets*, Preprint (2026). (`arXiv:2607.12251`)
 - **[Bo10]** J. Bourgain, *The discretized sum-product and projection theorems*, J. Anal. Math. 112 (2010), 193-236.
 - **[HW18]** J. Hickman and J. Wright, *The Fourier restriction and Kakeya problems over rings of integers modulo $N$*, Discrete Anal. (2018), Paper No. 11.

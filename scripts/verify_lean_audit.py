@@ -5,7 +5,7 @@ Audit script for padic-self-affine-fourier:
 2. Checks `paper/main.tex` brace/environment/label/ref/cite consistency.
 3. Checks `README.md` and `paper/padic_self_affine_fourier.md` for zero bare half-width `~`.
 4. Unless `--static-only` is passed, runs `lake build` inside `lean/` and verifies that
-   all 14 exported theorems depend strictly on `[propext, Classical.choice, Quot.sound]`.
+   all 19 exported theorems depend strictly on `[propext, Classical.choice, Quot.sound]`.
 """
 
 from __future__ import annotations
@@ -20,6 +20,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 LEAN_DIR = ROOT / "lean"
 
 EXPECTED_THEOREMS = [
+    # FiniteRingHarmonic.lean (9 theorems)
     "PadicFourier.dft_mulPush",
     "PadicFourier.l1_mulPush_nonneg",
     "PadicFourier.l2_mulPush_fiber_bound",
@@ -28,12 +29,19 @@ EXPECTED_THEOREMS = [
     "PadicFourier.dft_addConv",
     "PadicFourier.parseval_zmod",
     "PadicFourier.parseval_conv_mulPush",
+    "PadicFourier.dft_eq_mathlib_dft",
+    # BridgeAndPolarization.lean (6 theorems)
     "PadicFourier.fourth_moment_bridge_lower_upper",
     "PadicFourier.fourth_moment_bridge_const32",
     "PadicFourier.terminal_bound_one_line",
     "PadicFourier.multilinear_polarization_01_unnorm",
     "PadicFourier.multilinear_polarization_01",
-    "PadicFourier.hensel_lifting_induction",
+    "PadicFourier.linear_set_lifting_induction",
+    # CombinatorialCore.lean (4 theorems)
+    "PadicFourier.ruzsa_triangle_dense_subset",
+    "PadicFourier.smallDoubling_mul_closed",
+    "PadicFourier.smallDoubling_add_sub_closed",
+    "PadicFourier.fubini_ideal_energy_bound",
 ]
 
 ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
@@ -140,7 +148,7 @@ def audit_lake_build_and_axioms() -> None:
             raise RuntimeError(f"Theorem {thm} uses disallowed axiom(s): {extra}")
 
     print(
-        f"[OK] Lean 4.36.0 build & axiom audit passed: all {len(EXPECTED_THEOREMS)}/14 "
+        f"[OK] Lean 4.36.0 build & axiom audit passed: all {len(EXPECTED_THEOREMS)}/{len(EXPECTED_THEOREMS)} "
         f"exported theorems depend strictly on {sorted(ALLOWED_AXIOMS)}."
     )
 

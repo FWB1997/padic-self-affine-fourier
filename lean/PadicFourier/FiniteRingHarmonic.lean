@@ -1,5 +1,6 @@
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+import Mathlib.Analysis.Fourier.ZMod
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.Order.Ring.Abs
@@ -401,5 +402,18 @@ theorem parseval_conv_mulPush (y : ZMod N) (f : ZMod N → ℂ) :
   rw [parseval_zmod]
   refine Finset.sum_congr rfl fun ξ _ => ?_
   rw [dft_addConv, dft_mulPush, norm_mul, mul_pow]
+
+/-! ### Theorem 8: Interoperability bridge with Mathlib4 `ZMod.dft` -/
+
+lemma eChar_eq_stdAddChar (u : ZMod N) : eChar N u = ZMod.stdAddChar u := by
+  rw [eChar, ZMod.stdAddChar_apply, ZMod.toCircle_apply]
+
+/-- Bridge connecting `PadicFourier.dft` to Mathlib4's `ZMod.dft` (accounting for the
+sign convention `ZMod.dft f k = ∑ j, ZMod.stdAddChar (-(j * k)) * f j`). -/
+theorem dft_eq_mathlib_dft (f : ZMod N → ℂ) (ξ : ZMod N) :
+    dft f ξ = ZMod.dft f (-ξ) := by
+  rw [dft, ZMod.dft_apply]
+  refine Finset.sum_congr rfl fun x _ => ?_
+  rw [smul_eq_mul, mul_neg, neg_neg, mul_comm x ξ, ← eChar_eq_stdAddChar, mul_comm]
 
 end PadicFourier

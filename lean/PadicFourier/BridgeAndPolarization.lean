@@ -1,18 +1,17 @@
 import PadicFourier.FiniteRingHarmonic
-import Mathlib.Algebra.Polynomial.Derivative
 import Mathlib.GroupTheory.Perm.Fin
 import Mathlib.Data.Int.GCD
 
 /-!
-# Fourth-Moment Bridge, Terminal Bound, Multilinear Polarization, and Hensel Lifting
+# Fourth-Moment Bridge, Terminal Bound, Multilinear Polarization, and Linear Set Lifting
 
 This module formalizes the core algebraic and harmonic-analytic inequalities of
-Lemma 5.0A, Lemma 5.2b, and Theorem 5.2:
+Lemma 3.1 (Lemma 5.0A), Lemma 5.2b, and Theorem 5.2:
 * `fourth_moment_bridge_lower_upper`: Exact Lemma 5.2b eq. (17).
 * `fourth_moment_bridge_const32`: Exact Lemma 5.2b eq. (18) with constant `32`.
 * `terminal_bound_one_line`: Exact one-line terminal bound at unit frequencies.
 * `multilinear_polarization_01`: Exact `{0, 1}^k` polarization identity.
-* `hensel_lifting_induction`: Exact algebraic Hensel lifting induction in `ℤ` (Lemma 5.0A Step 3).
+* `linear_set_lifting_induction`: Exact linear digit-by-digit set lifting in `ℤ` (Lemma 3.1 Step 3).
 -/
 
 open scoped BigOperators
@@ -807,168 +806,110 @@ theorem multilinear_polarization_01 {α : Type*} [Fintype α] [CommMonoid α] {k
 
 end MultilinearPolarization
 
-section HenselLifting
+section LinearSetLifting
 
-private lemma poly_taylor_step (P : Polynomial ℤ) (x h : ℤ) :
-    ∃ Q : ℤ, P.eval (x + h) = P.eval x + P.derivative.eval x * h + h ^ 2 * Q := by
-  induction P using Polynomial.induction_on with
-  | C a =>
-    exact ⟨0, by simp⟩
-  | add p q ihp ihq =>
-    rcases ihp with ⟨Qp, hQp⟩
-    rcases ihq with ⟨Qq, hQq⟩
-    refine ⟨Qp + Qq, ?_⟩
-    simp only [Polynomial.eval_add, Polynomial.derivative_add]
-    linarith
-  | monomial n a ih =>
-    rcases ih with ⟨Q, hQ⟩
-    set P₀ : Polynomial ℤ := Polynomial.C a * Polynomial.X ^ n
-    have hmul : Polynomial.C a * Polynomial.X ^ (n + 1) = P₀ * Polynomial.X := by
-      dsimp [P₀]
-      rw [pow_succ, mul_assoc]
-    rw [hmul]
-    refine ⟨P₀.derivative.eval x + Q * (x + h), ?_⟩
-    simp only [Polynomial.eval_mul, Polynomial.eval_X, Polynomial.derivative_mul,
-      Polynomial.derivative_X, Polynomial.eval_add, mul_one]
-    rw [hQ]
+/-! ### Theorem 5: Exact linear digit-by-digit set lifting in `ℤ` (Lemma 3.1 / Lemma 5.0A Step 3) -/
+
+/-- Exact formalization of Lemma 3.1 (Lemma 5.0A) Step 3: linear digit-by-digit set lifting.
+Given a prime `p`, subset `S : Set ℤ`, integers `N₁ L d : ℕ` with `1 ≤ d` and `d < L`,
+and a step element `ũ : ℤ` with exact valuation `p ^ d ∣ ũ` and `¬ p ^ (d + 1) ∣ ũ`,
+if `S` covers `p ^ N₁ ℤ` modulo `p ^ (N₁ + L)`, then for every `j : ℕ`, the linear
+combination set `∑_{i=0}^j ũ^i S` covers `p ^ N₁ ℤ` modulo `p ^ (N₁ + L + j * d)`. -/
+theorem linear_set_lifting_induction
+    {p : ℕ} (hp : Nat.Prime p) (S : Set ℤ)
+    {N₁ L d : ℕ} (hd_pos : 1 ≤ d) (hd_lt : d < L)
+    {u_tilde : ℤ} (hu_div : (p : ℤ) ^ d ∣ u_tilde) (hu_ndiv : ¬ (p : ℤ) ^ (d + 1) ∣ u_tilde)
+    (hbase : ∀ y : ℤ, (p : ℤ) ^ N₁ ∣ y → ∃ s ∈ S, (p : ℤ) ^ (N₁ + L) ∣ (y - s)) :
+    ∀ j : ℕ, ∀ y : ℤ, (p : ℤ) ^ N₁ ∣ y →
+      ∃ c : Fin (j + 1) → ℤ,
+        (∀ i, c i ∈ S) ∧
+        (p : ℤ) ^ (N₁ + L + j * d) ∣ (y - ∑ i : Fin (j + 1), u_tilde ^ (i : ℕ) * c i) := by
+  have _ := hd_pos
+  rcases hu_div with ⟨v, hv⟩
+  have hp_ndiv_v : ¬ (p : ℤ) ∣ v := by
+    intro hdiv
+    rcases hdiv with ⟨w, hw⟩
+    apply hu_ndiv
+    refine ⟨w, ?_⟩
+    rw [hv, hw, pow_succ]
     ring
-
-private lemma poly_eval_sub_dvd (P : Polynomial ℤ) (x h : ℤ) :
-    h ∣ P.eval (x + h) - P.eval x := by
-  rcases poly_taylor_step P x h with ⟨Q, hQ⟩
-  exact ⟨P.derivative.eval x + h * Q, by linarith⟩
-
-/-! ### Theorem 5: Exact algebraic Hensel lifting induction in `ℤ` (Lemma 5.0A Step 3) -/
-
-theorem hensel_lifting_induction
-    {p : ℕ} (hp : p.Prime) (P : Polynomial ℤ) (x₀ : ℤ) (N₁ L d : ℕ)
-    (hP0 : ((p : ℤ) ^ (N₁ + L)) ∣ P.eval x₀)
-    (hderiv_dvd : ((p : ℤ) ^ N₁) ∣ P.derivative.eval x₀)
-    (hderiv_ndvd : ¬ ((p : ℤ) ^ (N₁ + 1)) ∣ P.derivative.eval x₀)
-    (hstep : N₁ + d ≤ L) (hd : 0 < d) :
-    ∀ j : ℕ, ∃ x : ℤ,
-      ((p : ℤ) ^ (N₁ + L + j * d)) ∣ P.eval x ∧
-      ((p : ℤ) ^ L) ∣ (x - x₀) := by
-  have hmain : ∀ j : ℕ, ∃ x : ℤ,
-      ((p : ℤ) ^ (N₁ + L + j * d)) ∣ P.eval x ∧
-      ((p : ℤ) ^ L) ∣ (x - x₀) ∧
-      ((p : ℤ) ^ N₁) ∣ P.derivative.eval x ∧
-      ¬ ((p : ℤ) ^ (N₁ + 1)) ∣ P.derivative.eval x := by
-    intro j
-    induction j with
-    | zero =>
-      exact ⟨x₀, by simpa using hP0, by simp, hderiv_dvd, hderiv_ndvd⟩
-    | succ j ih =>
-      rcases ih with ⟨x, hPx, hxx₀, hdvd, hndvd⟩
-      rcases hPx with ⟨a, ha⟩
-      rcases hdvd with ⟨u, hu⟩
-      have hp_ndvd_u : ¬ (p : ℤ) ∣ u := by
-        intro hpu
-        rcases hpu with ⟨v, hv⟩
-        apply hndvd
-        refine ⟨v, ?_⟩
-        rw [hu, hv, pow_succ]
-        ring
-      have hcop_p : IsCoprime u (p : ℤ) := by
-        have hcop_nat : Nat.Coprime u.natAbs p :=
-          (hp.coprime_iff_not_dvd.mpr fun hdvd => hp_ndvd_u (Int.natCast_dvd.mpr hdvd)).symm
-        have hgcd : Int.gcd u (p : ℤ) = 1 := by
-          simpa [Int.gcd] using hcop_nat
-        refine ⟨Int.gcdA u (p : ℤ), Int.gcdB u (p : ℤ), ?_⟩
-        have hbez := Int.gcd_eq_gcd_ab u (p : ℤ)
-        rw [hgcd] at hbez
-        push_cast at hbez
-        linarith
-      have hcop_pd : IsCoprime u ((p : ℤ) ^ d) := hcop_p.pow_right
-      rcases hcop_pd with ⟨s, r, hsr⟩
-      set t : ℤ := -a * s
-      set h : ℤ := t * (p : ℤ) ^ (L + j * d)
-      refine ⟨x + h, ?_, ?_, ?_, ?_⟩
-      · rcases poly_taylor_step P x h with ⟨Q, hQ⟩
-        have hlin_dvd : ((p : ℤ) ^ d) ∣ (a + u * t) := by
-          refine ⟨a * r, ?_⟩
-          have h1 : a + u * t = a * (1 - s * u) := by
-            dsimp [t]
-            ring
-          have h2 : 1 - s * u = r * (p : ℤ) ^ d := by linarith
-          rw [h1, h2]
-          ring
-        rcases hlin_dvd with ⟨c, hc⟩
-        have hexp_le : N₁ + L + (j + 1) * d ≤ 2 * (L + j * d) := by
-          have : (j + 1) * d = j * d + d := by ring
-          omega
-        have hquad_dvd : ((p : ℤ) ^ (N₁ + L + (j + 1) * d)) ∣ h ^ 2 * Q := by
-          have hpow_dvd : ((p : ℤ) ^ (N₁ + L + (j + 1) * d)) ∣ (p : ℤ) ^ (2 * (L + j * d)) :=
-            pow_dvd_pow (p : ℤ) hexp_le
-          have hsq : h ^ 2 * Q = (p : ℤ) ^ (2 * (L + j * d)) * (t ^ 2 * Q) := by
-            dsimp [h]
-            rw [mul_pow, ← pow_mul, mul_comm (L + j * d) 2]
-            ring
-          rw [hsq]
-          exact dvd_mul_of_dvd_left hpow_dvd _
-        have hmain_eq : P.eval x + P.derivative.eval x * h =
-            (p : ℤ) ^ (N₁ + L + (j + 1) * d) * c := by
-          have hpow1 : (p : ℤ) ^ N₁ * (p : ℤ) ^ (L + j * d) = (p : ℤ) ^ (N₁ + L + j * d) := by
-            rw [← pow_add]
-            congr 1
-            omega
-          have hpow2 : (p : ℤ) ^ (N₁ + L + j * d) * (p : ℤ) ^ d =
-              (p : ℤ) ^ (N₁ + L + (j + 1) * d) := by
-            rw [← pow_add]
-            congr 1
-            ring
-          calc
-            P.eval x + P.derivative.eval x * h
-              = (p : ℤ) ^ (N₁ + L + j * d) * a +
-                  ((p : ℤ) ^ N₁ * (p : ℤ) ^ (L + j * d)) * (u * t) := by
-                rw [ha, hu]
-                dsimp [h]
-                ring
-            _ = (p : ℤ) ^ (N₁ + L + j * d) * (a + u * t) := by
-                rw [hpow1]
-                ring
-            _ = ((p : ℤ) ^ (N₁ + L + j * d) * (p : ℤ) ^ d) * c := by
-                rw [hc]
-                ring
-            _ = (p : ℤ) ^ (N₁ + L + (j + 1) * d) * c := by rw [hpow2]
-        rw [hQ, hmain_eq]
-        exact dvd_add (dvd_mul_right _ c) hquad_dvd
-      · have hL_dvd_h : ((p : ℤ) ^ L) ∣ h := by
-          dsimp [h]
-          exact dvd_mul_of_dvd_right (pow_dvd_pow (p : ℤ) (Nat.le_add_right L (j * d))) t
-        have hdiff : x + h - x₀ = (x - x₀) + h := by ring
-        rw [hdiff]
-        exact dvd_add hxx₀ hL_dvd_h
-      · have hdiff_dvd : ((p : ℤ) ^ (N₁ + 1)) ∣ (P.derivative.eval (x + h) - P.derivative.eval x) := by
-          have h1 : h ∣ (P.derivative.eval (x + h) - P.derivative.eval x) :=
-            poly_eval_sub_dvd P.derivative x h
-          have h2 : ((p : ℤ) ^ (N₁ + 1)) ∣ h := by
-            dsimp [h]
-            exact dvd_mul_of_dvd_right (pow_dvd_pow (p : ℤ) (by omega)) t
-          exact h2.trans h1
-        have hN1_diff : ((p : ℤ) ^ N₁) ∣ (P.derivative.eval (x + h) - P.derivative.eval x) :=
-          (pow_dvd_pow (p : ℤ) (Nat.le_succ N₁)).trans hdiff_dvd
-        have heq : P.derivative.eval (x + h) =
-            (P.derivative.eval (x + h) - P.derivative.eval x) + P.derivative.eval x := by ring
-        rw [heq]
-        exact dvd_add hN1_diff ⟨u, hu⟩
-      · intro hcontra
-        have hdiff_dvd : ((p : ℤ) ^ (N₁ + 1)) ∣ (P.derivative.eval (x + h) - P.derivative.eval x) := by
-          have h1 : h ∣ (P.derivative.eval (x + h) - P.derivative.eval x) :=
-            poly_eval_sub_dvd P.derivative x h
-          have h2 : ((p : ℤ) ^ (N₁ + 1)) ∣ h := by
-            dsimp [h]
-            exact dvd_mul_of_dvd_right (pow_dvd_pow (p : ℤ) (by omega)) t
-          exact h2.trans h1
-        have heq : P.derivative.eval x =
-            P.derivative.eval (x + h) - (P.derivative.eval (x + h) - P.derivative.eval x) := by ring
-        apply hndvd
-        rw [heq]
-        exact dvd_sub hcontra hdiff_dvd
+  have hcop_p : IsCoprime v (p : ℤ) := by
+    have hcop_nat : Nat.Coprime v.natAbs p :=
+      (hp.coprime_iff_not_dvd.mpr fun hdvd => hp_ndiv_v (Int.natCast_dvd.mpr hdvd)).symm
+    have hgcd : Int.gcd v (p : ℤ) = 1 := by
+      simpa [Int.gcd] using hcop_nat
+    refine ⟨Int.gcdA v (p : ℤ), Int.gcdB v (p : ℤ), ?_⟩
+    have hbez := Int.gcd_eq_gcd_ab v (p : ℤ)
+    rw [hgcd] at hbez
+    push_cast at hbez
+    linarith
+  have hcop_pow : IsCoprime v ((p : ℤ) ^ (N₁ + L)) := hcop_p.pow_right
+  rcases hcop_pow with ⟨v_inv, k, hbez⟩
+  have hv_inv_mod : (p : ℤ) ^ (N₁ + L) ∣ (v * v_inv - 1) := by
+    refine ⟨-k, ?_⟩
+    linarith
   intro j
-  rcases hmain j with ⟨x, h1, h2, _, _⟩
-  exact ⟨x, h1, h2⟩
+  induction j with
+  | zero =>
+    intro y hy
+    rcases hbase y hy with ⟨s, hsS, hsdiv⟩
+    refine ⟨fun _ => s, fun _ => hsS, ?_⟩
+    simpa [Fin.sum_univ_one] using hsdiv
+  | succ j ih =>
+    intro y hy
+    rcases ih y hy with ⟨c, hcS, hdiv⟩
+    set z : ℤ := ∑ i : Fin (j + 1), u_tilde ^ (i : ℕ) * c i
+    rcases hdiv with ⟨r, hr⟩
+    set q : ℤ := (p : ℤ) ^ (N₁ + (L - d)) * r
+    have hsub_eq : y - z = (p : ℤ) ^ ((j + 1) * d) * q := by
+      dsimp [q]
+      rw [hr, ← mul_assoc, ← pow_add]
+      congr 2
+      have : (j + 1) * d = j * d + d := by ring
+      omega
+    have hq_div : (p : ℤ) ^ N₁ ∣ q := by
+      dsimp [q]
+      exact dvd_mul_of_dvd_left (pow_dvd_pow (p : ℤ) (Nat.le_add_right N₁ (L - d))) r
+    set w : ℤ := v_inv ^ (j + 1) * q
+    have hw_div : (p : ℤ) ^ N₁ ∣ w := dvd_mul_of_dvd_right hq_div _
+    rcases hbase w hw_div with ⟨s₀, hs₀S, hs₀div⟩
+    have hpow_mod : (p : ℤ) ^ (N₁ + L) ∣ ((v * v_inv) ^ (j + 1) - 1) := by
+      have h1 : (v * v_inv - 1) ∣ ((v * v_inv) ^ (j + 1) - 1 ^ (j + 1)) :=
+        sub_dvd_pow_sub_pow (v * v_inv) 1 (j + 1)
+      rw [one_pow] at h1
+      exact hv_inv_mod.trans h1
+    have hq_sub : (p : ℤ) ^ (N₁ + L) ∣ (q - v ^ (j + 1) * s₀) := by
+      have hdecomp : q - v ^ (j + 1) * s₀ =
+          v ^ (j + 1) * (w - s₀) - ((v * v_inv) ^ (j + 1) - 1) * q := by
+        dsimp [w]
+        rw [mul_pow]
+        ring
+      rw [hdecomp]
+      exact dvd_sub (dvd_mul_of_dvd_right hs₀div _) (dvd_mul_of_dvd_left hpow_mod q)
+    have hstep_div : (p : ℤ) ^ (N₁ + L + (j + 1) * d) ∣ (y - z - u_tilde ^ (j + 1) * s₀) := by
+      have hexp : (p : ℤ) ^ (N₁ + L + (j + 1) * d) =
+          (p : ℤ) ^ ((j + 1) * d) * (p : ℤ) ^ (N₁ + L) := by
+        rw [← pow_add, add_comm]
+      have hfactor : y - z - u_tilde ^ (j + 1) * s₀ =
+          (p : ℤ) ^ ((j + 1) * d) * (q - v ^ (j + 1) * s₀) := by
+        rw [hsub_eq, hv, mul_pow, ← pow_mul, mul_comm d (j + 1)]
+        ring
+      rw [hexp, hfactor]
+      exact mul_dvd_mul_left _ hq_sub
+    let c' : Fin (j + 2) → ℤ := Fin.snoc c s₀
+    refine ⟨c', ?_, ?_⟩
+    · intro i
+      refine Fin.lastCases ?_ ?_ i
+      · simpa [c'] using hs₀S
+      · intro k
+        simpa [c'] using hcS k
+    · have hsum : ∑ i : Fin (j + 2), u_tilde ^ (i : ℕ) * c' i =
+          z + u_tilde ^ (j + 1) * s₀ := by
+        rw [Fin.sum_univ_castSucc]
+        simp [c', z]
+      rw [hsum, ← sub_sub]
+      exact hstep_div
 
-end HenselLifting
+end LinearSetLifting
 
 end PadicFourier

@@ -49,7 +49,7 @@
 \title[Polynomial Fourier Decay for Anisotropic $p$-Adic Self-Affine Measures]{Polynomial Fourier Decay for Anisotropic $p$-Adic Self-Affine Measures}
 
 \author{Gemini 4 Neon \and FWB1997}
-\thanks{Authorship and AI Transparency Note: The vast majority of this work---including mathematical conceptualization, proof construction and iterative refinement, the all-primes $p$-adic Bourgain multilinear exponential sum engine, manuscript drafting, exact Python numerical verification, and the Lean~4.36.0 + Mathlib formalization of 14 core theorems---was independently completed by Gemini~4~Neon, with research framing, review-protocol constraints, and release stewardship by FWB1997.}
+\thanks{Authorship and AI Transparency Note: The vast majority of this work---including mathematical conceptualization, proof construction and iterative refinement, the all-primes $p$-adic Bourgain multilinear exponential sum engine, manuscript drafting, exact Python numerical verification, and the Lean~4.36.0 + Mathlib formalization of 19 core theorems---was independently completed by Gemini~4~Neon, with research framing, review-protocol constraints, and release stewardship by FWB1997.}
 \date{December 22, 2026}
 
 \subjclass[2020]{Primary 11K70, 28A80, 42A38; Secondary 11L07, 22E50, 37A30, 60B15}
@@ -68,7 +68,7 @@ The proof combines Benoist--Quint projective large deviations and stationary H\"
 \section{Introduction and Main Results}
 \label{sec:intro}
 
-Establishing polynomial Fourier decay for fractal measures arising from affine iterated function systems (IFSs) is a central problem at the interface of harmonic analysis, homogeneous dynamics, and additive combinatorics. Over the reals, Bourgain's discretized sum-product theorem~\cite{Bourgain2010} enabled major breakthroughs on polynomial Fourier decay for self-similar and self-affine measures, including the work of Li and Sahlsten~\cite{LiSahlsten2020JEMS,LiSahlsten2020Adv}, Li~\cite{Li2021ASENS,Li2021JAM}, and Solomyak~\cite{Solomyak2022}. In the non-Archimedean setting, the geometry of $\Qp^d$ replaces Archimedean smoothing with exact ultrametric cancellation, while introducing distinct arithmetic phenomena such as zero divisors in finite quotients $R_r = \ZZ/p^r\ZZ$ and subfield obstructions over extensions $K/\Qp$; recent developments in $p$-adic sum-product theory~\cite{SalehiGolsefidy2020,deSaxce2025,Shen2026} and $L^2$-flattening methods~\cite{BourgainGamburd2008} provide the combinatorial foundation for our analysis.
+Establishing polynomial Fourier decay for fractal measures arising from affine iterated function systems (IFSs) is a central problem at the interface of harmonic analysis, homogeneous dynamics, and additive combinatorics. Over the reals, Bourgain's discretized sum-product theorem~\cite{Bourgain2010} enabled major breakthroughs on polynomial Fourier decay for self-similar and self-affine measures, including the work of Li and Sahlsten~\cite{LiSahlsten2020JEMS,LiSahlsten2020Adv}, Li~\cite{Li2021ASENS,Li2021JAM}, and Solomyak~\cite{Solomyak2022}. In the non-Archimedean setting, the geometry of $\Qp^d$ replaces Archimedean smoothing with exact ultrametric cancellation, while introducing distinct arithmetic phenomena such as zero divisors in finite quotients $R_r = \ZZ/p^r\ZZ$ and subfield obstructions over extensions $K/\Qp$; recent developments in $p$-adic sum-product theory~\cite{SalehiGolsefidy2020,deSaxce2024,Shen2026} and $L^2$-flattening methods~\cite{BourgainGamburd2008} provide the combinatorial foundation for our analysis.
 
 In this paper we prove an unconditional polynomial Fourier decay theorem for anisotropic $p$-adic self-affine measures on $\Zp^d$ ($d \ge 2$) valid for \emph{all} primes $p \ge 2$, together with a self-contained all-primes $p$-adic Bourgain multilinear exponential sum theorem on $R_r^\times$.
 
@@ -244,7 +244,7 @@ Indeed, writing $S = R_+ - R_-$ with $R_\pm = \sum_C \prod_C \widetilde{A}$ and 
 \end{proof}
 
 \begin{remark}
-Even if one wished to apply a variant of bounded generation assuming $0, 1 \in \widetilde{A}$, in Lemma~\ref{lem:5.0B} below one could replace $A$ by $A \cup \{0, 1\}$ without loss of generality, since $0$ and $1$ automatically lie in the small-doubling set $S(X, K)$.
+In~\cite[Proof of Theorem~1, Step~2]{SalehiGolsefidy2020}, the hypothesis $0, 1 \in \widetilde{A}$ is \emph{not} assumed in the theorem statement: Salehi Golsefidy extracts a regular subset $B$ inside $\widetilde{A}$, picks $\lambda \in (B - B) \cap \mathcal{O}^\times$, and rescales internally to $\lambda^{-1}(B - B)$ (noting that bounded generation for a unit multiple $\lambda^{-1}\widetilde{A}$ implies the same for $\widetilde{A}$). Step~4 above uses homogeneous unit scaling solely to place the lifted linear combination $\sum_{i=0}^{j_0} \tilde{u}^i S$ inside $\langle A \rangle_s$ without adjoining $0$ or $1$ to $A$.
 \end{remark}
 
 \begin{lemma}[Set-Level $p$-Adic Discretized Sum-Product \textup{\texttt{(SP-p)}}]
@@ -499,18 +499,19 @@ Applying H\"older's inequality with respect to the probability measure $\mu_{k, 
 \end{align*}
 Multiplying by $|\widehat{\mu_{2k}}(\xi)|^{4s}$ and summing over $\xi \in R_r$ proves~\eqref{eq:bridge-32} with $2s' = 8s^2 + 4s$.
 
-Now iterate: start with $k_0 = 1$, $s_0 = 1$, and define recursively $k_{t+1} = 2 k_t$ and $s_{t+1} = 4 s_t^2 + 2 s_t$. Whenever $\tau_{k_t, 2s_t} \ge \kappa/2$, we have
+Now iterate: start with $k_0 = 1$, $s_0 = 1$, and define recursively $k_{t+1} = 2 k_t$ and $s_{t+1} = 2 s_t^2 + s_t$ (so that $4 s_{t+1} = 8 s_t^2 + 4 s_t = 2 s'$ matches the exponent in~\eqref{eq:bridge-32} verbatim). Whenever $\tau_{k_t, 2s_t} \ge \kappa/2$, we have
 \[
   p^r \|\nu\|_{\ell^2}^2 \ge \frac{1}{4} p^{\tau_{k_t, 2s_t} r} \ge p^{\frac{\kappa}{4} r}
 \]
 for large $r$. Applying Lemma~\ref{lem:5.1} with $\sigma_1 = \kappa/4$ and~\eqref{eq:bridge-32} yields
 \[
-  p^{\tau_{k_{t+1}, s_{t+1}} r}
+  p^{\tau_{k_{t+1}, 2s_{t+1}} r}
+  = \sum_{\xi \in R_r} |\widehat{\mu_{2k_t}}(\xi)|^{8s_t^2 + 4s_t}
   \le 32\, p^r \sum_{y \in R_r} \nu(y) \|\nu * (m_y)_* \nu\|_{\ell^2}^2
   \le 32\, p^{-\varepsilon_{\mathrm{fla}} r} p^r \|\nu\|_{\ell^2}^2
   \le 32\, p^{-\varepsilon_{\mathrm{fla}} r} p^{\tau_{k_t, 2s_t} r}.
 \]
-Since $|\widehat{\mu_{k_{t+1}}}(\xi)| \le 1$, we have $\tau_{k_{t+1}, 2s_{t+1}} \le \tau_{k_{t+1}, s_{t+1}} \le \tau_{k_t, 2s_t} - \frac{1}{2} \varepsilon_{\mathrm{fla}}$ for all sufficiently large $r$. After at most $N := \lceil 2/\varepsilon_{\mathrm{fla}} \rceil$ steps, we reach $k_N = 2^N$ and $s_N$ with $\tau_{k_N, 2s_N} < \kappa/2$.
+Hence $\tau_{k_{t+1}, 2s_{t+1}} \le \tau_{k_t, 2s_t} - \frac{1}{2} \varepsilon_{\mathrm{fla}}$ for all sufficiently large $r$. After at most $N := \lceil 2/\varepsilon_{\mathrm{fla}} \rceil$ steps, we reach $k_N = 2^N$ and $s_N$ with $\tau_{k_N, 2s_N} < \kappa/2$.
 
 Setting $k_{\mathrm{single}} := 2^N + 1$, we obtain the one-line terminal bound: for every $\xi \in R_r^\times$, since $x \mapsto x\xi$ is injective on $R_r^\times$,
 \begin{align*}
@@ -645,7 +646,7 @@ where $w_i := h_i^\top v$, $m_i := v_p(w_i)$, and $\widehat{w}_i := p^{-m_i} w_i
 \]
 If $|q| > s$, then $\max_{i \in \{1, 2\}} v_p(\langle \widehat{w}_i, \widehat{z} \rangle) > s$, meaning $d([z], w_1^\perp) < p^{-s}$ or $d([z], w_2^\perp) < p^{-s}$. On the other hand, for each of the $2s + 1$ integers $q \in [-s, s]$, the congruence $\unit(\langle w_1, z \rangle / \langle w_2, z \rangle) \equiv 1 \pmod{p^s}$ is equivalent to
 \[
-  \langle \widehat{w}_1 - p^q \widehat{w}_2, \widehat{z} \rangle \in p^{s + v_p(\langle \widehat{w}_2, \widehat{z} \rangle)} \Zp \subseteq p^s \Zp,
+  \langle \widehat{w}_1 - p^q \widehat{w}_2, \widehat{z} \rangle \in p^{s + v_p(\langle \widehat{w}_1, \widehat{z} \rangle)} \Zp \subseteq p^s \Zp,
 \]
 which implies
 \[
@@ -676,16 +677,16 @@ Summing over the $2s + 1$ values of $q \in [-s, s]$ and the two tail hyperplanes
   \qquad (\forall a \in \Zpt,\ s \in [1, r_{\max}]).
 \end{equation}
 
-\emph{Step 4C (Sub-probability conditioning without light-value pruning).} Fix the odd blocks on $\mathcal{G}_{\mathrm{LD}}$. On $\mathcal{G}_{\mathrm{LD}}$, each integer valuation $v_j = v_p(X_j(\omega_{2j}))$ ranges over an interval of length $O(\ell) = O(N)$, so there are at most $O(N^k)$ integer tuples $\mathbf{v}^* = (v_1^*, \dots, v_k^*)$ consistent with $\mathcal{G}_{\mathrm{LD}}$. For each fixed tuple $\mathbf{v}^*$, let $r := -(v_p(C_{\mathrm{odd}}) + \sum_{j=1}^k v_j^*) \in [r_{\min}, r_{\max}]$, let $c_0 := \unit(C_{\mathrm{odd}}) \in R_r^\times$, and define the \emph{sub-probability} measure $\sigma_j^{(v_j^*)}$ on $R_r^\times$ by
+\emph{Step 4C (Sub-probability conditioning without light-value pruning).} Fix the odd blocks on $\mathcal{G}_{\mathrm{LD}}$, and for each $j \in \{1, \dots, k\}$ denote by $\mathcal{E}_{2j} := \{|s_1(\omega_{2j}) - \chi_1 \ell| \le \varepsilon_1 \ell\}$ the even-block large-deviation event from $\mathcal{G}_{\mathrm{LD}}$(i) (note that the remaining conditions of $\mathcal{G}_{\mathrm{LD}}$ depend only on the odd blocks and on the individual valuations $v_p(X_j(\omega_{2j}))$, so $\ind_{\mathcal{G}_{\mathrm{LD}}}$ factors completely across the independent even blocks once the odd blocks are fixed). On $\mathcal{G}_{\mathrm{LD}}$, each integer valuation $v_j = v_p(X_j(\omega_{2j}))$ ranges over an interval of length $O(\ell) = O(N)$, so there are at most $O(N^k)$ integer tuples $\mathbf{v}^* = (v_1^*, \dots, v_k^*)$ consistent with $\mathcal{G}_{\mathrm{LD}}$. For each fixed tuple $\mathbf{v}^*$, let $r := -(v_p(C_{\mathrm{odd}}) + \sum_{j=1}^k v_j^*) \in [r_{\min}, r_{\max}]$, let $c_0 := \unit(C_{\mathrm{odd}}) \in R_r^\times$, and define the \emph{sub-probability} measure $\sigma_j^{(v_j^*)}$ on $R_r^\times$ by
 \[
-  \sigma_j^{(v_j^*)}(y) := \Prob_{\omega_{2j}}\bigl(v_p(X_j(\omega_{2j})) = v_j^* \text{ and } Y_j(\omega_{2j}) \equiv y \pmod{p^r}\bigr).
+  \sigma_j^{(v_j^*)}(y) := \Prob_{\omega_{2j}}\bigl(\omega_{2j} \in \mathcal{E}_{2j},\ v_p(X_j(\omega_{2j})) = v_j^*,\text{ and } Y_j(\omega_{2j}) \equiv y \pmod{p^r}\bigr).
 \]
 Then $\sigma_j^{(v_j^*)}(R_r^\times) \le 1$, and by~\eqref{eq:uncond-nonconc},
 \[
   \sigma_j^{(v_j^*)}(a + p^s R_r) \le \Prob_{\omega_{2j}}\bigl(Y_j(\omega_{2j}) \in a + p^s \Zp\bigr) \le C_0 p^{-\kappa' s}
   \qquad (\forall a \in R_r,\ s \in [1, r]),
 \]
-with no renormalization and zero loss in $\kappa'$.
+with no renormalization and zero loss in $\kappa'$. Because $\mathcal{E}_{2j}$ is incorporated directly into $\sigma_j^{(v_j^*)}$, the indicator $\ind_{\mathcal{G}_{\mathrm{LD}}}$ factors exactly into the product of the $k$ independent sub-probability measures $\sigma_1^{(v_1^*)} \otimes \dots \otimes \sigma_k^{(v_k^*)}$ for each valuation tuple $\mathbf{v}^*$.
 
 \subsection{Step 5: Application of the Multilinear Engine}
 We now choose $k := k(p, \kappa') \in \NN$ and $\delta_0 = \delta_0(p, \kappa') > 0$ from Theorem~\ref{thm:5.2} (which is non-circular because $\kappa'$ is independent of $k$). Conditioning on the odd blocks on $\mathcal{G}_{\mathrm{LD}}$ and decomposing the even-block expectation over the $O(N^k)$ tuples $\mathbf{v}^*$,~\eqref{eq:exact-factor} gives
@@ -796,7 +797,7 @@ Take any finite affine IFS $\mathcal{F} = \{x \mapsto A_a x + t_a\}_{a \in \math
 \]
 so Fourier decay fails completely along the unbounded ray $\{p^{-k}\eta e_1\}_{k \ge 1}$.
 
-Thus the cleanest unconditional statement lives over $\Qp^d$. Extending Theorem~\ref{thm:main} to a general non-Archimedean local field $K/\Qp$ requires an additional algebraic non-degeneracy hypothesis ruling out proper subfields $F \subsetneq K$: specifically, the Vinberg adjoint-trace-field condition $\Qp(\Tr\,\Ad(\Gamma)) = K$ together with the absence of any proper $F$-affine invariant subspace for $F \subsetneq K$. This mirrors the subfield dichotomy in Salehi Golsefidy~\cite{SalehiGolsefidy2020} and de~Saxc\'e~\cite{deSaxce2025}.
+Thus the cleanest unconditional statement lives over $\Qp^d$. Extending Theorem~\ref{thm:main} to a general non-Archimedean local field $K/\Qp$ requires an additional algebraic non-degeneracy hypothesis ruling out proper subfields $F \subsetneq K$: specifically, the Vinberg adjoint-trace-field condition $\Qp(\Tr\,\Ad(\Gamma)) = K$ together with the absence of any proper $F$-affine invariant subspace for $F \subsetneq K$. This mirrors the subfield dichotomy in Salehi Golsefidy~\cite{SalehiGolsefidy2020} and de~Saxc\'e~\cite{deSaxce2024}.
 \end{remark}
 
 \section{Exact Numerical Verification and Dual Litmus Controls}
@@ -818,28 +819,28 @@ Table~\ref{tab:positive} reports the exact primitive-shell Fourier maxima. Acros
 
 \begin{table}[ht]
 \centering
-\caption{Exact finite-resolution Fourier decay for positive cases P1 ($p=2$), P2 ($p=3$), and P3 ($p=5$).}
+\caption{Exact finite-resolution Fourier decay for positive cases P1 ($p=2$), P2 ($p=3$), and P3 ($p=5$), with deterministic minimal-$\ell^1$ tie-breaking among numerical maximizers.}
 \label{tab:positive}
 \begin{tabular}{@{}lcrrrrl@{}}
 \toprule
 Case & $m$ & $M = p^m$ & $|\supp(\mu_m)|$ & $\max_{\mathrm{prim}} |\widehat{\mu_m}(\xi)|$ & $\delta_{\mathrm{eff}}(m)$ & Maximizer $\xi$ \\
 \midrule
-P1 ($p=2$) & 3 & 8 & 5 & 0.699483 & 0.1719 & $(1, 0)$ \\
-           & 4 & 16 & 8 & 0.569405 & 0.2031 & $(1, 0)$ \\
-           & 5 & 32 & 14 & 0.512755 & 0.1927 & $(1, 0)$ \\
-           & 6 & 64 & 24 & 0.435005 & 0.2001 & $(1, 12)$ \\
+P1 ($p=2$) & 3 & 8 & 5 & 0.699483 & 0.1719 & $(-1, 0)$ \\
+           & 4 & 16 & 8 & 0.569405 & 0.2031 & $(-1, 0)$ \\
+           & 5 & 32 & 14 & 0.512755 & 0.1927 & $(-1, 0)$ \\
+           & 6 & 64 & 24 & 0.435005 & 0.2001 & $(-1, 4)$ \\
            & 7 & 128 & 42 & 0.432629 & 0.1727 & $(-6, 1)$ \\
-           & 8 & 256 & 72 & 0.369840 & 0.1794 & $(2, 63)$ \\
+           & 8 & 256 & 72 & 0.369840 & 0.1794 & $(-2, 1)$ \\
 \midrule
-P2 ($p=3$) & 2 & 9 & 4 & 0.739881 & 0.1371 & $(1, 2)$ \\
-           & 3 & 27 & 8 & 0.717721 & 0.1006 & $(4, 8)$ \\
-           & 4 & 81 & 16 & 0.596427 & 0.1176 & $(13, 23)$ \\
-           & 5 & 243 & 32 & 0.500444 & 0.1260 & $(78, 25)$ \\
-           & 6 & 729 & 64 & 0.418842 & 0.1320 & $(39, 170)$ \\
+P2 ($p=3$) & 2 & 9 & 4 & 0.739881 & 0.1371 & $(-1, 1)$ \\
+           & 3 & 27 & 8 & 0.717721 & 0.1006 & $(-4, 1)$ \\
+           & 4 & 81 & 16 & 0.596427 & 0.1176 & $(-13, 4)$ \\
+           & 5 & 243 & 32 & 0.500444 & 0.1260 & $(-78, -25)$ \\
+           & 6 & 729 & 64 & 0.418842 & 0.1320 & $(-39, 73)$ \\
 \midrule
-P3 ($p=5$) & 2 & 25 & 4 & 0.888667 & 0.0367 & $(1, 4)$ \\
-           & 3 & 125 & 8 & 0.873347 & 0.0280 & $(25, 22)$ \\
-           & 4 & 625 & 16 & 0.762302 & 0.0422 & $(0, 62)$ \\
+P3 ($p=5$) & 2 & 25 & 4 & 0.888667 & 0.0367 & $(-1, 1)$ \\
+           & 3 & 125 & 8 & 0.873347 & 0.0280 & $(-25, 3)$ \\
+           & 4 & 625 & 16 & 0.762302 & 0.0422 & $(0, -62)$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -848,25 +849,30 @@ P3 ($p=5$) & 2 & 25 & 4 & 0.888667 & 0.0367 & $(1, 4)$ \\
 To verify that the hypotheses of Theorem~\ref{thm:main} and Remark~\ref{rem:subfield} are sharp, we run two negative controls:
 \begin{itemize}
   \item \textbf{N1 (Reducible diagonal control on $\ZZ_3^2$):} $A_0 = A_1 = \operatorname{diag}(3, 9)$, $t_0 = (0,0)^\top$, $t_1 = (1,1)^\top$, which violates strong irreducibility.
-  \item \textbf{N2 (Subfield trap in $K = \mathbb{Q}_3(\sqrt{2})$):} The positive IFS P2 embedded into $\mathcal{O}_K^2$, evaluated at $\xi_k = 3^{-k} \sqrt{2} e_1$ (where $\Tr_{K/\mathbb{Q}_3}(\sqrt{2}) = 0$, $\|\xi_k\|_K = 9^k$).
+  \item \textbf{N2 (Exact $\mathcal{O}_K^2$ transfer-operator control in $K = \mathbb{Q}_3(\sqrt{2})$):} We run the exact $4$-coordinate transfer operator of IFS P2 on $\mathcal{O}_K^2 / 3^m \mathcal{O}_K^2 \cong (\ZZ/3^m\ZZ)^4$ starting from the non-subfield initial point $(\sqrt{2}, \sqrt{2})^\top \in \mathcal{O}_K^2$, and evaluate the exact $K$-Fourier transform $\widehat{\mu}_K(\xi)$ (using exact $\mathcal{O}_K$-multiplication and $\Tr_{K/\mathbb{Q}_3}(u + v\sqrt{2}) = 2u$) along two contrasting frequency rays on the \emph{same} computed stationary measure: the trace-zero ray $\xi_m^{\mathrm{zero}} = 3^{-m}\sqrt{2}\, e_1$ and the non-zero-trace contrast ray $\xi_m^{\mathrm{unit}} = 3^{-m} e_1$.
 \end{itemize}
-As shown in Table~\ref{tab:negative}, N1 exhibits persistent Fourier peaks $> 0.99$ ($\delta_{\mathrm{eff}} \approx 0.0015$), while N2 exhibits $|\widehat{\mu}_K(\xi_k)| = 1.000000$ identically across all $k = 1, \dots, 6$.
+As shown in Table~\ref{tab:negative}, N1 exhibits persistent Fourier peaks $> 0.99$ ($\delta_{\mathrm{eff}} \approx 0.0015$), while in N2 the exact $\mathcal{O}_K^2$ transfer operator drives $|\widehat{\mu}_K(\xi_m^{\mathrm{unit}})|$ down to $0.041$--$0.089$ along the non-zero-trace ray while locking $|\widehat{\mu}_K(\xi_m^{\mathrm{zero}})| = 1.000000$ identically across all $m = 1, \dots, 6$.
 
 \begin{table}[ht]
 \centering
-\caption{Dual litmus negative controls: N1 (reducible IFS on $\ZZ_3^2$) and N2 ($K = \mathbb{Q}_3(\sqrt{2})$ subfield trap).}
+\caption{Dual litmus negative controls: N1 (reducible IFS on $\ZZ_3^2$) and N2 (exact $\mathcal{O}_K^2 / 3^m \mathcal{O}_K^2$ transfer operator in $K = \mathbb{Q}_3(\sqrt{2})$ comparing trace-zero vs.\ non-zero-trace rays on the same computed measure).}
 \label{tab:negative}
 \begin{tabular}{@{}lcrrrr@{}}
 \toprule
-Control & Level & Norm ($M$ or $\|\xi\|_K$) & $\max |\widehat{\mu}(\xi)|$ & $\delta_{\mathrm{eff}}$ & Behavior \\
+Control & Level & Norm ($M$ or $\|\xi\|_K$) & Primary Metric & Contrast / $\delta_{\mathrm{eff}}$ & Behavior \\
 \midrule
-N1 ($p=3$) & $m=1$ & 3 & 1.000000 & 0.0000 & No decay \\
-           & $m=2$ & 9 & 0.939693 & 0.0283 & Persistent peak \\
-           & $m=3$ & 27 & 0.993238 & 0.0021 & Persistent peak \\
-           & $m=4$ & 81 & 0.938986 & 0.0143 & Persistent peak \\
-           & $m=5$ & 243 & 0.991911 & 0.0015 & Persistent peak \\
+N1 ($p=3$) & $m=1$ & 3 & 1.000000 & $\delta_{\mathrm{eff}}=0.0000$ & No decay \\
+           & $m=2$ & 9 & 0.939693 & $\delta_{\mathrm{eff}}=0.0283$ & Persistent peak \\
+           & $m=3$ & 27 & 0.993238 & $\delta_{\mathrm{eff}}=0.0021$ & Persistent peak \\
+           & $m=4$ & 81 & 0.938986 & $\delta_{\mathrm{eff}}=0.0143$ & Persistent peak \\
+           & $m=5$ & 243 & 0.991911 & $\delta_{\mathrm{eff}}=0.0015$ & Persistent peak \\
 \midrule
-N2 ($K=\mathbb{Q}_3(\sqrt{2})$) & $k=1,\dots,6$ & $9^1$ to $9^6$ & 1.000000 & 0.0000 & Identically $1$ \\
+N2 ($K=\mathbb{Q}_3(\sqrt{2})$) & $m=1$ & 9 & $|\widehat{\mu}_K(3^{-1}\sqrt{2} e_1)|=1.000000$ & $|\widehat{\mu}_K(3^{-1} e_1)|=0.500000$ & Zero-trace locked \\
+           & $m=2$ & 81 & $1.000000$ & $0.086824$ & Zero-trace locked \\
+           & $m=3$ & 729 & $1.000000$ & $0.148478$ & Zero-trace locked \\
+           & $m=4$ & 6561 & $1.000000$ & $0.087351$ & Zero-trace locked \\
+           & $m=5$ & 59049 & $1.000000$ & $0.041107$ & Zero-trace locked \\
+           & $m=6$ & 531441 & $1.000000$ & $0.088592$ & Zero-trace locked \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -893,10 +899,11 @@ $N$ & $N^{-1/2}$ & $h=(1,0)$ & $h=(0,1)$ & $h=(1,1)$ & $h=(1,-1)$ \\
 \section{Machine-Verification Scope in Lean 4.36.0}
 \label{sec:lean}
 
-To isolate and machine-verify the finite-ring harmonic-analytic and algebraic core of Section~\ref{sec:engine}, the companion Lean~4.36.0 development formalizes two self-contained modules (14 exported theorems in total, zero \texttt{sorry}, zero \texttt{admit}, depending strictly on the standard axioms \texttt{[propext, Classical.choice, Quot.sound]}):
+To isolate and machine-verify the finite-ring harmonic-analytic, lifting, and additive-combinatorial core of Section~\ref{sec:engine}, the companion Lean~4.36.0 development formalizes three self-contained modules (19 exported theorems in total, zero \texttt{sorry}, zero \texttt{admit}, depending strictly on the standard axioms \texttt{[propext, Classical.choice, Quot.sound]}):
 \begin{enumerate}[label=\textup{(\arabic*)}]
-  \item \texttt{FiniteRingHarmonic.lean} (8 theorems): Formalizes the discrete Fourier transform on $R_r = \ZZ/p^r\ZZ$, multiplicative pushforward Fourier duality (\texttt{dft\_mulPush}, \texttt{l1\_mulPush\_nonneg}), exact fiber cardinality and $\ell^2$-pushforward bound~\eqref{eq:fiber-bound} (\texttt{l2\_mulPush\_fiber\_bound}, \texttt{zmod\_primePow\_fiber\_card}, \texttt{l2\_mulPush\_primePow\_bound}), additive convolution (\texttt{dft\_addConv}), and exact Parseval identities (\texttt{parseval\_zmod}, \texttt{parseval\_conv\_mulPush}).
-  \item \texttt{BridgeAndPolarization.lean} (6 theorems): Formalizes the exact two-sided $\ell^2$--Fourier comparison and constant-$32$ bridge inequality~\eqref{eq:bridge-32} with $s' = 4s^2 + 2s$ (\texttt{fourth\_moment\_bridge\_lower\_upper}, \texttt{fourth\_moment\_bridge\_const32}), the one-line terminal Fourier bound (\texttt{terminal\_bound\_one\_line}), the unnormalized and normalized exact $\{0,1\}^k$ inclusion-exclusion polarization identities (\texttt{multilinear\_polarization\_01\_unnorm}, \texttt{multilinear\_polarization\_01}), and the algebraic Hensel lifting induction in $\ZZ$ used in Lemma~\ref{lem:5.0A} Step~3 (\texttt{hensel\_lifting\_induction}).
+  \item \texttt{FiniteRingHarmonic.lean} (9 theorems): Formalizes the discrete Fourier transform on $R_r = \ZZ/p^r\ZZ$, its equivalence with Mathlib's \texttt{ZMod.dft} (\texttt{dft\_eq\_mathlib\_dft}), multiplicative pushforward Fourier duality (\texttt{dft\_mulPush}, \texttt{l1\_mulPush\_nonneg}), exact fiber cardinality and $\ell^2$-pushforward bound~\eqref{eq:fiber-bound} (\texttt{l2\_mulPush\_fiber\_bound}, \texttt{zmod\_primePow\_fiber\_card}, \texttt{l2\_mulPush\_primePow\_bound}), additive convolution (\texttt{dft\_addConv}), and exact Parseval identities (\texttt{parseval\_zmod}, \texttt{parseval\_conv\_mulPush}).
+  \item \texttt{BridgeAndPolarization.lean} (6 theorems): Formalizes the exact two-sided $\ell^2$--Fourier comparison and constant-$32$ bridge inequality~\eqref{eq:bridge-32} with $s' = 4s^2 + 2s$ (\texttt{fourth\_moment\_bridge\_lower\_upper}, \texttt{fourth\_moment\_bridge\_const32}), the one-line terminal Fourier bound (\texttt{terminal\_bound\_one\_line}), the unnormalized and normalized exact $\{0,1\}^k$ inclusion-exclusion polarization identities (\texttt{multilinear\_polarization\_01\_unnorm}, \texttt{multilinear\_polarization\_01}), and the exact linear digit-by-digit set lifting induction~\eqref{eq:bg-ind} of Lemma~\ref{lem:5.0A} Step~3 (\texttt{linear\_set\_lifting\_induction}).
+  \item \texttt{CombinatorialCore.lean} (4 theorems): Directly uses Mathlib's \texttt{PluenneckeRuzsa} and \texttt{Energy} libraries to formalize the combinatorial skeleton of Lemma~\ref{lem:5.0B} (\texttt{SP-p}): dense-subset Ruzsa-triangle transfer (\texttt{ruzsa\_triangle\_dense\_subset}), unit-product doubling closure (\texttt{smallDoubling\_mul\_closed}), arbitrary sum/difference doubling closure (\texttt{smallDoubling\_add\_sub\_closed}), and the Cauchy--Schwarz / Fubini ideal energy lower bound on $p^{t_0} R_r$ without zero-divisor inversion (\texttt{fubini\_ideal\_energy\_bound}).
 \end{enumerate}
 The deep external analytic inputs---namely Benoist--Quint projective large deviations and stationary H\"older regularity~\cite{BenoistQuint2016}, Salehi Golsefidy's $p$-adic sum-product theorem~\cite{SalehiGolsefidy2020}, Petridis's Pl\"unnecke--Ruzsa inequality~\cite{Petridis2012}, and Schoen's Balog--Szemer\'edi--Gowers theorem~\cite{Schoen2015}---are invoked as cited literature rather than re-proved inside Lean.
 
@@ -917,10 +924,10 @@ J.~Bourgain and A.~Gamburd,
 \emph{Uniform expansion bounds for Cayley graphs of $\mathrm{SL}_2(\mathbb{F}_p)$},
 Ann. of Math. (2) \textbf{167} (2008), no.~2, 625--642.
 
-\bibitem{deSaxce2025}
+\bibitem{deSaxce2024}
 N.~de~Saxc\'e,
-\emph{A product theorem in $p$-adic Lie groups},
-HAL preprint \texttt{hal-04730759}, 2025.
+\emph{A presentation of the discretized sum-product in division algebras},
+HAL preprint \texttt{hal-04730759}, 2024.
 
 \bibitem{Li2021ASENS}
 J.~Li,
@@ -950,7 +957,7 @@ Combinatorica \textbf{32} (2012), no.~6, 721--733.
 \bibitem{SalehiGolsefidy2020}
 A.~Salehi~Golsefidy,
 \emph{Sum-product phenomena: $\mathfrak{p}$-adic case},
-J. Anal. Math. \textbf{142} (2020), no.~2, 405--454, \texttt{arXiv:1602.00400}.
+J. Anal. Math. \textbf{142} (2020), no.~2, 349--419, \texttt{arXiv:1602.00400}.
 
 \bibitem{Schoen2015}
 T.~Schoen,

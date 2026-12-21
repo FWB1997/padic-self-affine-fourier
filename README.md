@@ -5,9 +5,9 @@
 > [!IMPORTANT]
 > **AI 署名与透明度声明 / Authorship & AI Transparency Notice**
 >
-> **本任务的绝大部分成果——包括开放问题前沿方向构思与多轮筛选、针对独立盲审意见的证明重构、全素数 $p$-adic Bourgain 多线性指数和引擎（Lemmas 5.0A-5.1、Theorem 5.2）、Theorem 1 与 Corollaries 1-3 完整数学手稿撰写、精确 2D FFT 双对照数值验证套件，以及 Lean 4.36.0 + Mathlib 14 条核心定理形式化——均由 Gemini 4 Neon 独立完成。**
+> **本任务的绝大部分成果——包括开放问题前沿方向构思与多轮筛选、针对独立盲审意见的证明重构、全素数 $p$-adic Bourgain 多线性指数和引擎（Lemmas 5.0A-5.1、Theorem 5.2）、Theorem 1 与 Corollaries 1-3 完整数学手稿撰写、精确 2D FFT 双对照数值验证套件，以及 Lean 4.36.0 + Mathlib 19 条核心定理形式化——均由 Gemini 4 Neon 独立完成。**
 >
-> **The vast majority of this work — including mathematical direction exploration, proof construction and iterative refinement under blind adversarial review, the self-contained all-primes $p$-adic Bourgain multilinear exponential sum engine (Lemmas 5.0A-5.1, Theorem 5.2), complete LaTeX and Markdown manuscript drafting (Theorem 1 and Corollaries 1-3), the exact Python 2D FFT dual-litmus numerical suite, and the Lean 4.36.0 + Mathlib formalization of 14 finite-ring harmonic-analytic and algebraic core theorems — was independently completed by Gemini 4 Neon** (with high-level research framing, review protocol constraints, and GitHub release stewardship by **FWB1997**; browser UI navigation during external blind peer-review sessions was assisted by Gemini Helium). All mathematical claims are explicitly separated in the Honest Verification Boundary table below between machine-checked Lean 4.36.0 theorems and human/referee-checked analytic arguments.
+> **The vast majority of this work — including mathematical direction exploration, proof construction and iterative refinement under blind adversarial review, the self-contained all-primes $p$-adic Bourgain multilinear exponential sum engine (Lemmas 5.0A-5.1, Theorem 5.2), complete LaTeX and Markdown manuscript drafting (Theorem 1 and Corollaries 1-3), the exact Python 2D FFT / $\mathcal{O}_K^2$ dual-litmus numerical suite, and the Lean 4.36.0 + Mathlib formalization of 19 finite-ring harmonic-analytic, lifting, and additive-combinatorial core theorems — was independently completed by Gemini 4 Neon** (with high-level research framing, review protocol constraints, and GitHub release stewardship by **FWB1997**; browser UI navigation during external blind peer-review sessions was assisted by Gemini Helium). All mathematical claims are explicitly separated in the Honest Verification Boundary table below between machine-checked Lean 4.36.0 theorems and human/referee-checked analytic arguments.
 
 This repository contains the manuscript, companion exposition, exact numerical verification suite, and Lean 4 formalization of the finite-ring harmonic analysis core for the paper *Polynomial Fourier Decay for Anisotropic $p$-Adic Self-Affine Measures*.
 
@@ -61,8 +61,9 @@ padic-self-affine-fourier/
     ├── lake-manifest.json                # Locked dependencies
     ├── PadicFourier.lean                 # Root library module with #print axioms checks
     └── PadicFourier/
-        ├── FiniteRingHarmonic.lean       # 8 theorems: DFT, Parseval, exact p^t fiber & L2 pushforward bounds on Z/p^rZ
-        └── BridgeAndPolarization.lean    # 6 theorems: constant-32 bridge, terminal bound, {0,1}^k polarization & Hensel lifting
+        ├── FiniteRingHarmonic.lean       # 9 theorems: DFT, ZMod.dft bridge, Parseval, exact p^t fiber & L2 pushforward bounds
+        ├── BridgeAndPolarization.lean    # 6 theorems: constant-32 bridge, terminal bound, {0,1}^k polarization & linear set lifting
+        └── CombinatorialCore.lean        # 4 theorems: Lemma 3.2 (SP-p) Ruzsa transfer, unit-product/sum closure & Fubini ideal energy
 ```
 
 ## Reproduction Commands
@@ -96,7 +97,7 @@ All discrete Fourier transforms on $(\mathbb{Z}/p^m\mathbb{Z})^2$ are computed b
 | **P2** | $p = 3$, $\mathbb{Z}_3^2$ | Anisotropic, strongly irreducible, proximal | $m = 6$ ($M = 729$) | `0.418842` | `0.1320` | Polynomial decay confirmed |
 | **P3** | $p = 5$, $\mathbb{Z}_5^2$ | Anisotropic, strongly irreducible, proximal | $m = 4$ ($M = 625$) | `0.762302` | `0.0422` | Polynomial decay confirmed |
 | **N1** | $p = 3$, $\mathbb{Z}_3^2$ | Reducible diagonal IFS (violates strong irreducibility) | $m = 5$ ($M = 243$) | `0.991911` | `0.0015` | No decay (control passes) |
-| **N2** | $K = \mathbb{Q}_3(\sqrt{2})$ | Subfield trap ($\mathrm{Tr}_{K/\mathbb{Q}_3}(\sqrt{2}) = 0$) | $k = 6$ ($\|\xi\|_K = 9^6$) | `1.000000` | `0.0000` | Exact zero decay (sharpness confirmed) |
+| **N2** | $K = \mathbb{Q}_3(\sqrt{2})$ | Exact $\mathcal{O}_K^2 / 3^m \mathcal{O}_K^2$ transfer operator ($\mathrm{Tr}(\sqrt{2}) = 0$ vs. unit ray) | $m = 6$ ($\|\xi\|_K = 9^6$) | `1.000000` (vs. `0.088592` on unit ray) | `0.0000` | Exact zero decay on trace-zero ray; decay on non-zero-trace ray |
 
 For Corollary 2 ($p = 3$, $A = 3^{-1} I_2$, tested on P2), the empirical root-mean-square Weyl sum over $N \in \{25, 50, 100, 200\}$ closely tracks the theoretical $N^{-1/2}$ envelope across all tested frequencies $h \in \{(1,0), (0,1), (1,1), (1,-1)\}$ (e.g., at $N = 200$, `rms` lies in `0.0717-0.0752` vs. $N^{-1/2} = 0.0707$).
 
@@ -104,8 +105,9 @@ For Corollary 2 ($p = 3$, $A = 3^{-1} I_2$, tested on P2), the empirical root-me
 
 | Component | Verification Status | Details |
 | :--- | :--- | :--- |
-| Finite-ring Fourier identities on $R_r = \mathbb{Z}/p^r\mathbb{Z}$ (`dft_mulPush`, `l1_mulPush_nonneg`, `l2_mulPush_fiber_bound`, `zmod_primePow_fiber_card`, `l2_mulPush_primePow_bound`, `dft_addConv`, `parseval_zmod`, `parseval_conv_mulPush`) | **Machine-verified (Lean 4.36.0)** | `lean/PadicFourier/FiniteRingHarmonic.lean` (8 theorems; standard axioms only) |
-| Constant-32 Fourier–$L^2$ bridge, terminal step, $\{0,1\}^k$ polarization, and algebraic Hensel lifting induction (`fourth_moment_bridge_lower_upper`, `fourth_moment_bridge_const32`, `terminal_bound_one_line`, `multilinear_polarization_01_unnorm`, `multilinear_polarization_01`, `hensel_lifting_induction`) | **Machine-verified (Lean 4.36.0)** | `lean/PadicFourier/BridgeAndPolarization.lean` (6 theorems; standard axioms only) |
+| Finite-ring Fourier identities & Mathlib `ZMod.dft` bridge on $R_r = \mathbb{Z}/p^r\mathbb{Z}$ (`dft_mulPush`, `l1_mulPush_nonneg`, `l2_mulPush_fiber_bound`, `zmod_primePow_fiber_card`, `l2_mulPush_primePow_bound`, `dft_addConv`, `parseval_zmod`, `parseval_conv_mulPush`, `dft_eq_mathlib_dft`) | **Machine-verified (Lean 4.36.0)** | `lean/PadicFourier/FiniteRingHarmonic.lean` (9 theorems; standard axioms only) |
+| Constant-32 Fourier–$L^2$ bridge, terminal step, $\{0,1\}^k$ polarization, and Lemma 3.1 Step 3 linear set lifting (`fourth_moment_bridge_lower_upper`, `fourth_moment_bridge_const32`, `terminal_bound_one_line`, `multilinear_polarization_01_unnorm`, `multilinear_polarization_01`, `linear_set_lifting_induction`) | **Machine-verified (Lean 4.36.0)** | `lean/PadicFourier/BridgeAndPolarization.lean` (6 theorems; standard axioms only) |
+| Lemma 3.2 (`SP-p`) additive-combinatorial skeleton via Mathlib `PluenneckeRuzsa` & `Energy` (`ruzsa_triangle_dense_subset`, `smallDoubling_mul_closed`, `smallDoubling_add_sub_closed`, `fubini_ideal_energy_bound`) | **Machine-verified (Lean 4.36.0)** | `lean/PadicFourier/CombinatorialCore.lean` (4 theorems; standard axioms only) |
 | Finite-step random matrix LDT & stationary Hölder regularity over $\mathbb{Q}_p$ | **External cited theorem (human-verified)** | Benoist–Quint (2016), *Random Walks on Reductive Groups*, Theorem 14.1 & Lemma 14.11 |
 | Bounded generation in $\mathbb{Z}_p$ for all primes $p \ge 2$ | **External cited theorem (human-verified)** | Salehi Golsefidy (2020), *J. Anal. Math.* 142 (`arXiv:1602.00400`), Theorem 1 |
 | Full analytic assembly (Steps 1-5, Lemmas 5.0A-5.1, Theorem 5.2, Theorem 1, Corollaries 1-3) | **Human-verified proof** | Full line-by-line exposition in `paper/padic_self_affine_fourier.md` and `paper/main.tex` |
