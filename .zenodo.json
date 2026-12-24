@@ -1,0 +1,21 @@
+{
+  "title": "Polynomial Fourier Decay for Anisotropic p-Adic Self-Affine Measures",
+  "description": "AMS-art manuscript, exact finite-resolution dual-litmus FFT verifications for p in {2,3,5}, and Lean 4.36.0 machine-verified finite-ring harmonic-analytic and combinatorial core (19 audited theorems, zero sorry, standard axioms only) establishing polynomial Fourier decay for stationary measures of strongly irreducible proximal contracting anisotropic affine IFS on Z_p^d (d >= 2, all primes p >= 2), with applications to p-adic Fourier dimension, joint base-p normality, and L^2 Fourier restriction. Companion repository: https://github.com/FWB1997/padic-self-affine-fourier",
+  "upload_type": "software",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "FWB1997",
+      "orcid": "0009-0007-9713-4257"
+    }
+  ],
+  "keywords": [
+    "p-adic self-affine measures",
+    "polynomial Fourier decay",
+    "Bourgain exponential sums",
+    "discretized sum-product",
+    "Benoist-Quint theory",
+    "Lean 4"
+  ],
+  "notes": "Authorship & AI Transparency Notice: Substantial mathematical conceptualization, proof construction, manuscript drafting, deterministic numerical verification, and Lean 4.36.0 formalization were carried out by Gemini 4 Neon under human research direction, audit protocol enforcement, and release stewardship. Independent machine verification is provided by the Lean 4.36.0 kernel (zero sorry, zero custom axioms, standard foundational axioms only) and automated GitHub Actions CI."
+}
