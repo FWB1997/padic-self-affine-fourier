@@ -1,5 +1,4 @@
 import Mathlib.Combinatorics.Additive.PluenneckeRuzsa
-import Mathlib.Combinatorics.Additive.Energy
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Basic.Real.Basic
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
